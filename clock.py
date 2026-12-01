@@ -884,8 +884,6 @@ class VergeClock(Shapes):
     WEIGHT_DROP = 1000
     WEIGHT_HANG = 40
 
-    CORD_DIAMETER = 1
-
     DISPLAY_HOUR = 10
     DISPLAY_NOTCH = 3
     DISPLAY_ROTATION = 90
@@ -1083,20 +1081,10 @@ class VergeClock(Shapes):
             self.arbor(lengths['verge']).translate((0, self.y_verge, self.z_verge_bottom))
         ]
 
-    def weight_and_cord(self):
+    def assembled_weight(self):
         gearing = self.gearing
 
-        top = -self.WEIGHT_HANG
-        x = -gearing.drum_radius - self.CORD_DIAMETER
-
-        cord = (
-            self.cylinder(self.CORD_DIAMETER/2, self.z_great - top + gearing.WEIGHT_EAR_SIZE/2)
-            .translate((x, self.y_barrel, top + gearing.WEIGHT_EAR_SIZE/2))
-        )
-
-        weight = gearing.weight().translate((x, self.y_barrel, top - gearing.WEIGHT_HEIGHT))
-
-        return weight, cord
+        return gearing.weight().translate((-gearing.drum_radius, self.y_barrel, -self.WEIGHT_HANG - gearing.WEIGHT_HEIGHT))
 
     def print_pieces(self):
         gearing = self.gearing
@@ -1172,7 +1160,6 @@ IRON = 'hsl(0, 0%, 25%)'
 BRASS = 'hsl(45, 65%, 50%)'
 STEEL = 'hsl(210, 10%, 70%)'
 DIAL = 'hsl(0, 0%, 100%)'
-CORD = 'hsl(30, 30%, 60%)'
 
 PRINT_LAYOUT = False
 
@@ -1185,7 +1172,7 @@ if PRINT_LAYOUT:
 else:
     brass, iron = clock.train()
     dial, hand = clock.assembled_dial()
-    weight, cord = clock.weight_and_cord()
+    weight = clock.assembled_weight()
 
     show_object(clock.view([clock.frame.layer(False), clock.frame.layer(True)]), IRON)
     show_object(clock.view(clock.frame.assembled_posts()), IRON)
@@ -1198,4 +1185,3 @@ else:
     show_object(clock.view(dial), DIAL)
     show_object(clock.view(hand), IRON)
     show_object(clock.view(weight), IRON)
-    show_object(clock.view(cord), CORD)
