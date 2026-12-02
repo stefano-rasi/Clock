@@ -399,16 +399,18 @@ class Escapement(Shapes):
     FOLIOT_MAX_SWING = 60
     FOLIOT_HUB_HEIGHT = 10
     FOLIOT_HUB_DIAMETER = 12
-    FOLIOT_NOTCH_START = 40
+    FOLIOT_NOTCH_START = 44
     FOLIOT_NOTCH_DEPTH = 1.5
     FOLIOT_NOTCH_WIDTH = 2
     FOLIOT_NOTCH_SPACING = 8
 
-    REGULATOR_TOP = 12
-    REGULATOR_WALL = 3
-    REGULATOR_LENGTH = 14
+    REGULATOR_NUTS = 3
+    REGULATOR_WALL = 2
+    REGULATOR_FLOOR = 2
+    REGULATOR_NUT_FIT = 0.2
     REGULATOR_CLEARANCE = 0.3
-    REGULATOR_POCKET_DIAMETER = 10
+    REGULATOR_NUT_FLATS = 17
+    REGULATOR_NUT_THICKNESS = 8
 
     COCK_REACH = 24
     COCK_SPINE = 8
@@ -425,6 +427,10 @@ class Escapement(Shapes):
         self.clock = clock
 
         assert self.CROWN_TEETH % 2 == 1, 'CROWN_TEETH must be odd so the pallets alternate'
+
+        self.regulator_pocket_corners = (self.REGULATOR_NUT_FLATS + self.REGULATOR_NUT_FIT*2)/math.cos(math.radians(30))
+        self.regulator_pocket_depth = self.REGULATOR_NUTS*self.REGULATOR_NUT_THICKNESS + self.REGULATOR_NUT_FIT
+        self.regulator_size = self.regulator_pocket_corners + self.REGULATOR_WALL*2
 
         escape = math.radians(self.VERGE_ESCAPE_ANGLE)
         spread = math.radians(self.VERGE_PALLET_ANGLE)
@@ -448,13 +454,13 @@ class Escapement(Shapes):
             > self.FOLIOT_WIDTH/2 + self.COCK_SPINE*math.sqrt(2)/2
         ), 'the foliot would hit the verge cock'
         assert (
-            self.FOLIOT_NOTCH_START - self.REGULATOR_LENGTH/2
+            self.FOLIOT_NOTCH_START - self.regulator_size/2
             > self.COCK_REACH + self.COCK_SPINE*math.sqrt(2)/2
         ), 'the regulating weights would hit the verge cock'
 
         self.foliot_notches = [
             self.FOLIOT_NOTCH_START + i*self.FOLIOT_NOTCH_SPACING
-            for i in range(int((self.FOLIOT_LENGTH/2 - self.REGULATOR_LENGTH/2 - self.FOLIOT_NOTCH_START)/self.FOLIOT_NOTCH_SPACING) + 1)
+            for i in range(int((self.FOLIOT_LENGTH/2 - self.regulator_size/2 - self.FOLIOT_NOTCH_START)/self.FOLIOT_NOTCH_SPACING) + 1)
         ]
 
     def crown_tooth(self, angle):
@@ -523,8 +529,8 @@ class Escapement(Shapes):
         slot_width = self.FOLIOT_WIDTH + self.REGULATOR_CLEARANCE*2
         slot_height = self.FOLIOT_HEIGHT + self.REGULATOR_CLEARANCE
 
-        width = slot_width + self.REGULATOR_WALL*2
-        height = slot_height + self.REGULATOR_TOP
+        size = self.regulator_size
+        height = slot_height + self.REGULATOR_FLOOR + self.regulator_pocket_depth
 
         key = self.block(
             self.FOLIOT_NOTCH_WIDTH - self.REGULATOR_CLEARANCE*2,
@@ -533,17 +539,19 @@ class Escapement(Shapes):
         ).translate((0, 0, slot_height - self.FOLIOT_NOTCH_DEPTH + self.REGULATOR_CLEARANCE))
 
         slot = (
-            self.block(self.REGULATOR_LENGTH + 1, slot_width, slot_height + self.CUT_MARGIN)
+            self.block(size + 1, slot_width, slot_height + self.CUT_MARGIN)
             .translate((0, 0, -self.CUT_MARGIN))
             .cut(key)
         )
 
         pocket = (
-            self.cylinder(self.REGULATOR_POCKET_DIAMETER/2, self.REGULATOR_TOP - 2 + self.CUT_MARGIN)
-            .translate((0, 0, height - self.REGULATOR_TOP + 2))
+            cq.Workplane('XY')
+            .polygon(6, self.regulator_pocket_corners)
+            .extrude(self.regulator_pocket_depth + self.CUT_MARGIN)
+            .translate((0, 0, height - self.regulator_pocket_depth))
         )
 
-        return self.block(self.REGULATOR_LENGTH, width, height).cut(slot).cut(pocket)
+        return self.block(size, size, height).cut(slot).cut(pocket)
 
     def cock_tenon_heights(self):
         clock = self.clock
