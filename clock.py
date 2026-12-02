@@ -1261,4 +1261,4 @@ else:
     show_object(clock.view(dial), DIAL)
     show_object(clock.view(hand), IRON)
     show_object(clock.view(weight), IRON)
-    show_object(clock.view(clock.base.plate()), WOOD)
+    show_object(clock.view(clock.base.plate()), WOOD, 0.5)
