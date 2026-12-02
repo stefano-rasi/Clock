@@ -748,7 +748,9 @@ class Dial(Shapes):
     DIAL_OPENING_RADIUS = 38
     DIAL_STANDOFF = 6
     DIAL_FONT = 'Garamond'
-    DIAL_NUMERAL_SIZE = 16
+    DIAL_RING_RADII = (43.5, 60)
+    DIAL_RING_WIDTH = 0.8
+    DIAL_NUMERAL_SIZE = 14
     DIAL_NUMERAL_RADIUS = 51
     DIAL_ENGRAVE_DEPTH = 0.6
     DIAL_NUMERALS = ('XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI')
@@ -767,8 +769,8 @@ class Dial(Shapes):
         self.pipe_radius = self.ARBOR_FREE_DIAMETER/2 + self.PIPE_WALL
 
         assert (
-            self.DIAL_OPENING_RADIUS < self.DIAL_NUMERAL_RADIUS - self.DIAL_NUMERAL_SIZE*0.4 - 1
-        ), 'the dial opening would cut the numerals'
+            self.DIAL_OPENING_RADIUS < self.DIAL_RING_RADII[0] - self.DIAL_RING_WIDTH
+        ), 'the dial opening would cut the inner engraved ring'
 
     def plate(self):
         clock = self.clock
@@ -793,6 +795,12 @@ class Dial(Shapes):
 
         depth = self.DIAL_ENGRAVE_DEPTH
         engraving_z = thickness - depth
+
+        for radius in self.DIAL_RING_RADII:
+            plate = plate.cut(
+                self.ring(radius + self.DIAL_RING_WIDTH/2, radius - self.DIAL_RING_WIDTH/2, depth + self.CUT_MARGIN)
+                .translate((0, 0, engraving_z))
+            )
 
         for hour, numeral in enumerate(self.DIAL_NUMERALS):
             angle = 90 - 30*hour
