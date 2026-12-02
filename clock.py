@@ -746,7 +746,9 @@ class Dial(Shapes):
     DIAL_LUG_WIDTH = 12
     DIAL_STANDOFF = 6
     DIAL_FONT = 'Garamond'
-    DIAL_NUMERAL_SIZE = 16
+    DIAL_RING_RADII = (43.5, 60)
+    DIAL_RING_WIDTH = 0.8
+    DIAL_NUMERAL_SIZE = 14
     DIAL_NUMERAL_RADIUS = 51
     DIAL_ENGRAVE_DEPTH = 0.6
     DIAL_NUMERALS = ('XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI')
@@ -783,6 +785,12 @@ class Dial(Shapes):
 
         depth = self.DIAL_ENGRAVE_DEPTH
         engraving_z = thickness - depth
+
+        for radius in self.DIAL_RING_RADII:
+            plate = plate.cut(
+                self.ring(radius + self.DIAL_RING_WIDTH/2, radius - self.DIAL_RING_WIDTH/2, depth + self.CUT_MARGIN)
+                .translate((0, 0, engraving_z))
+            )
 
         for hour, numeral in enumerate(self.DIAL_NUMERALS):
             angle = 90 - 30*hour
