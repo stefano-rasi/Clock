@@ -3,14 +3,14 @@ import math
 import cadquery as cq
 
 class Shapes:
-    CUT_MARGIN = 0.001
-
     ENDSHAKE = 0.5
+
+    PIPE_WALL = 1.2
+
+    CUT_MARGIN = 0.001
 
     TENON_DEPTH = 3
     JOINT_CLEARANCE = 0.15
-
-    PIPE_WALL = 1.2
 
     ARBOR_DIAMETER = 3
     ARBOR_FREE_DIAMETER = 3.3
@@ -55,6 +55,19 @@ class Shapes:
         return self.ring(self.ARBOR_FREE_DIAMETER/2 + self.PIPE_WALL, self.ARBOR_FREE_DIAMETER/2, length)
 
 class Gearing(Shapes):
+    MESH_CLEARANCE = 0.15
+    ROOT_CLEARANCE = 0.8
+
+    PAWL_COUNT = 2
+    PAWL_ANGLE = 30
+    PAWL_THICKNESS = 1.2
+
+    WEIGHT_WALL = 1.6
+    WEIGHT_HEIGHT = 140
+    WEIGHT_DIAMETER = 70
+    WEIGHT_EAR_SIZE = 12
+    WEIGHT_EAR_HOLE = 4
+
     WHEEL_RIM = 4
     WHEEL_TEETH = 56
     WHEEL_MODULE = 2
@@ -64,18 +77,6 @@ class Gearing(Shapes):
     WHEEL_SPOKE_WIDTH = 5
     WHEEL_HUB_DIAMETER = 10
     WHEEL_FLANK_SAMPLES = 8
-
-    MESH_CLEARANCE = 0.15
-    ROOT_CLEARANCE = 0.8
-
-    LANTERN_GAP = 1
-    LANTERN_RIM = 1.2
-    LANTERN_PINS = 7
-    LANTERN_PIN_FIT = 0.05
-    LANTERN_PIN_DIAMETER = 2.5
-    LANTERN_CORE_DIAMETER = 6.4
-    LANTERN_CORE_CLEARANCE = 0.4
-    LANTERN_DISC_THICKNESS = 1.6
 
     DRUM_GAP = 0.3
     DRUM_LENGTH = 16
@@ -91,17 +92,16 @@ class Gearing(Shapes):
     RATCHET_TOOTH_HEIGHT = 2
     RATCHET_RING_DIAMETER = 44
 
-    PAWL_COUNT = 2
-    PAWL_ANGLE = 30
-    PAWL_THICKNESS = 1.2
+    LANTERN_GAP = 1
+    LANTERN_RIM = 1.2
+    LANTERN_PINS = 7
+    LANTERN_PIN_FIT = 0.05
+    LANTERN_PIN_DIAMETER = 2.5
+    LANTERN_CORE_DIAMETER = 6.4
+    LANTERN_CORE_CLEARANCE = 0.4
+    LANTERN_DISC_THICKNESS = 1.6
 
     GREAT_WHEEL_CENTER_DIAMETER = 52
-
-    WEIGHT_WALL = 1.6
-    WEIGHT_HEIGHT = 140
-    WEIGHT_DIAMETER = 70
-    WEIGHT_EAR_SIZE = 12
-    WEIGHT_EAR_HOLE = 4
 
     def __init__(self):
         self.ratio = self.WHEEL_TEETH/self.LANTERN_PINS
@@ -372,6 +372,25 @@ class Gearing(Shapes):
         return can.cut(hole)
 
 class Escapement(Shapes):
+    COCK_REACH = 24
+    COCK_SPINE = 8
+    COCK_THICKNESS = 8
+    COCK_CLEARANCE = 2
+    COCK_ARM_HEIGHT = 8
+    COCK_BASE_HEIGHT = 20
+    COCK_PIVOT_DEPTH = 8
+    COCK_TENON_WIDTH = 4
+    COCK_TENON_HEIGHT = 6
+    COCK_ARM_OVERHANG = 6
+
+    VERGE_OFFSET = 4
+    VERGE_PALLET_ANGLE = 90
+    VERGE_ESCAPE_ANGLE = 60
+
+    PALLET_MARGIN = 1.5
+    PALLET_THICKNESS = 1.6
+    PALLET_HUB_DIAMETER = 7
+
     CROWN_DROP = 0.5
     CROWN_TEETH = 21
     CROWN_SPOKES = 4
@@ -383,14 +402,6 @@ class Escapement(Shapes):
     CROWN_HUB_DIAMETER = 8
     CROWN_RIM_WIDTH = 4
     CROWN_DISC_THICKNESS = 3
-
-    VERGE_OFFSET = 4
-    VERGE_PALLET_ANGLE = 90
-    VERGE_ESCAPE_ANGLE = 60
-
-    PALLET_MARGIN = 1.5
-    PALLET_THICKNESS = 1.6
-    PALLET_HUB_DIAMETER = 7
 
     FOLIOT_WIDTH = 6
     FOLIOT_HEIGHT = 6
@@ -411,17 +422,6 @@ class Escapement(Shapes):
     REGULATOR_CLEARANCE = 0.3
     REGULATOR_NUT_FLATS = 17
     REGULATOR_NUT_THICKNESS = 8
-
-    COCK_REACH = 24
-    COCK_SPINE = 8
-    COCK_THICKNESS = 8
-    COCK_CLEARANCE = 2
-    COCK_ARM_HEIGHT = 8
-    COCK_BASE_HEIGHT = 20
-    COCK_PIVOT_DEPTH = 8
-    COCK_TENON_WIDTH = 4
-    COCK_TENON_HEIGHT = 6
-    COCK_ARM_OVERHANG = 6
 
     def __init__(self, clock):
         self.clock = clock
@@ -596,8 +596,6 @@ class Escapement(Shapes):
         return cock.cut(pivot).cut(bearing)
 
 class Frame(Shapes):
-    FRAME_CLEARANCE = 3
-
     POST_SIZE = 10
     POST_TENON = 6
 
@@ -607,6 +605,8 @@ class Frame(Shapes):
     FOOT_HEIGHT = 6
 
     FINIAL_HEIGHT = 10
+
+    FRAME_CLEARANCE = 3
 
     BAR_WIDTH = 12
     BAR_TENON = 4
@@ -732,6 +732,14 @@ class Frame(Shapes):
         ]
 
 class Dial(Shapes):
+    HAND_GAP = 1
+    HAND_FIT = 0.1
+    HAND_TAIL = 14
+    HAND_WIDTH = 6
+    HAND_LENGTH = 54
+    HAND_HUB_WALL = 2.5
+    HAND_THICKNESS = 2
+
     DIAL_GAP = 1
     DIAL_RADIUS = 62
     DIAL_THICKNESS = 2.4
@@ -747,14 +755,6 @@ class Dial(Shapes):
     DIAL_DOT_DIAMETER = 2
     DIAL_ENGRAVE_DEPTH = 0.6
     DIAL_NUMERALS = ('XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI')
-
-    HAND_GAP = 1
-    HAND_FIT = 0.1
-    HAND_TAIL = 14
-    HAND_WIDTH = 6
-    HAND_LENGTH = 54
-    HAND_HUB_WALL = 2.5
-    HAND_THICKNESS = 2
 
     def __init__(self, clock):
         self.clock = clock
@@ -875,19 +875,19 @@ class Dial(Shapes):
         ]
 
 class Base(Shapes):
+    SLOT_WIDTH = 8
+    SLOT_MARGIN = 3
+
+    SOCKET_DEPTH = 3
+
+    STOP_HEIGHT = 10
+    STOP_THICKNESS = 4
+
     BASE_WIDTH = 170
     BASE_LENGTH = 248
     BASE_MARGIN = 10
     BASE_THICKNESS = 6
     BASE_MIN_SUPPORT = 120
-
-    SOCKET_DEPTH = 3
-
-    SLOT_WIDTH = 8
-    SLOT_MARGIN = 3
-
-    STOP_HEIGHT = 10
-    STOP_THICKNESS = 4
 
     WEIGHT_CLEARANCE = 5
 
@@ -944,10 +944,10 @@ class VergeClock(Shapes):
     PLATE_GAP = 20
     PLATE_SIZE = 256
 
-    HOUR_HAND_PERIOD = 12*60
-
     WEIGHT_DROP = 1000
     WEIGHT_HANG = 40
+
+    HOUR_HAND_PERIOD = 12*60
 
     DISPLAY_HOUR = 10
     DISPLAY_NOTCH = 3
