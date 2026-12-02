@@ -747,8 +747,8 @@ class Dial(Shapes):
     DIAL_STANDOFF = 6
     DIAL_FONT = 'Garamond'
     DIAL_RING_RADII = (43.5, 60)
-    DIAL_RING_WIDTH = 0.8
-    DIAL_NUMERAL_SIZE = 14
+    DIAL_RING_WIDTH = 1.2
+    DIAL_NUMERAL_SIZE = 12
     DIAL_NUMERAL_RADIUS = 51
     DIAL_ENGRAVE_DEPTH = 0.6
     DIAL_NUMERALS = ('XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI')
