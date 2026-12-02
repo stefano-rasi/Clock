@@ -882,6 +882,71 @@ class Dial(Shapes):
             for side in (-1, 1)
         ]
 
+class Base(Shapes):
+    BASE_WIDTH = 170
+    BASE_LENGTH = 248
+    BASE_MARGIN = 10
+    BASE_THICKNESS = 6
+    BASE_MIN_SUPPORT = 120
+
+    SOCKET_DEPTH = 3
+
+    SLOT_WIDTH = 8
+    SLOT_MARGIN = 3
+
+    STOP_HEIGHT = 10
+    STOP_THICKNESS = 4
+
+    WEIGHT_CLEARANCE = 5
+
+    def __init__(self, clock):
+        self.clock = clock
+
+    def edge(self):
+        clock = self.clock
+
+        return clock.y_barrel + clock.gearing.WEIGHT_DIAMETER/2 + self.WEIGHT_CLEARANCE
+
+    def plate(self):
+        clock = self.clock
+        gearing = clock.gearing
+        frame = clock.frame
+
+        y_start = clock.y_post_front - self.BASE_MARGIN
+        y_edge = self.edge()
+
+        assert self.BASE_WIDTH/2 > clock.x_post + frame.POST_SIZE/2, 'the base is narrower than the frame'
+        assert y_start + self.BASE_LENGTH - y_edge >= self.BASE_MIN_SUPPORT, 'too little of the base rests on the furniture'
+
+        plate = (
+            self.block(self.BASE_WIDTH, self.BASE_LENGTH, self.BASE_THICKNESS)
+            .translate((0, y_start + self.BASE_LENGTH/2, -self.BASE_THICKNESS))
+        )
+
+        stop = (
+            self.block(self.BASE_WIDTH, self.STOP_THICKNESS, self.STOP_HEIGHT)
+            .translate((0, y_edge + self.STOP_THICKNESS/2, -self.BASE_THICKNESS - self.STOP_HEIGHT))
+        )
+
+        plate = plate.union(stop)
+
+        socket = self.mortise(frame.FOOT_SIZE, frame.FOOT_SIZE, self.SOCKET_DEPTH).translate((0, 0, -self.SOCKET_DEPTH - self.JOINT_CLEARANCE))
+
+        for x in (-clock.x_post, clock.x_post):
+            for y in clock.y_posts:
+                plate = plate.cut(socket.translate((x, y, 0)))
+
+        slot_length = gearing.DRUM_LENGTH + self.SLOT_MARGIN*2
+
+        slot = (
+            cq.Workplane('XY')
+            .slot2D(slot_length, self.SLOT_WIDTH, 90)
+            .extrude(self.BASE_THICKNESS + self.CUT_MARGIN*2)
+            .translate((-gearing.drum_radius, clock.y_barrel, -self.BASE_THICKNESS - self.CUT_MARGIN))
+        )
+
+        return plate.cut(slot)
+
 class VergeClock(Shapes):
     PRINT_GAP = 3
     PLATE_GAP = 20
@@ -903,6 +968,7 @@ class VergeClock(Shapes):
         self.escapement = Escapement(self)
         self.frame = Frame(self)
         self.dial = Dial(self)
+        self.base = Base(self)
 
         gearing = self.gearing
         escapement = self.escapement
@@ -1120,6 +1186,7 @@ class VergeClock(Shapes):
             + [dial.standoff().rotate(*lay_y) for _ in range(2)]
             + [self.spacer(self.second_spacer), self.spacer(self.dial_spacer)]
             + [gearing.weight()]
+            + [self.base.plate().rotate(*flip)]
         )
 
         pieces.sort(key=lambda piece: -piece.val().BoundingBox().ylen)
@@ -1168,6 +1235,7 @@ IRON = 'hsl(0, 0%, 25%)'
 BRASS = 'hsl(45, 65%, 50%)'
 STEEL = 'hsl(210, 10%, 70%)'
 DIAL = 'hsl(0, 0%, 100%)'
+WOOD = 'hsl(30, 40%, 45%)'
 
 PRINT_LAYOUT = False
 
@@ -1193,3 +1261,4 @@ else:
     show_object(clock.view(dial), DIAL)
     show_object(clock.view(hand), IRON)
     show_object(clock.view(weight), IRON)
+    show_object(clock.view(clock.base.plate()), WOOD)
