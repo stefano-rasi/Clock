@@ -752,6 +752,7 @@ class Dial(Shapes):
     DIAL_RING_WIDTH = 1.2
     DIAL_NUMERAL_SIZE = 12
     DIAL_NUMERAL_RADIUS = 51
+    DIAL_DOT_DIAMETER = 2
     DIAL_ENGRAVE_DEPTH = 0.6
     DIAL_NUMERALS = ('XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI')
 
@@ -814,6 +815,13 @@ class Dial(Shapes):
             )
 
             plate = plate.cut(text)
+
+            dot = (
+                self.cylinder(self.DIAL_DOT_DIAMETER/2, depth + self.CUT_MARGIN)
+                .translate((*self.polar(self.DIAL_NUMERAL_RADIUS, math.radians(angle - 15)), engraving_z))
+            )
+
+            plate = plate.cut(dot)
 
         return plate
 
