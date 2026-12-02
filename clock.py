@@ -745,11 +745,9 @@ class Dial(Shapes):
     DIAL_THICKNESS = 2.4
     DIAL_LUG_WIDTH = 12
     DIAL_STANDOFF = 6
-    DIAL_RING_RADII = (42, 58)
-    DIAL_RING_WIDTH = 0.8
-    DIAL_TICK_LENGTH = 4
-    DIAL_NUMERAL_SIZE = 8
-    DIAL_NUMERAL_RADIUS = 50
+    DIAL_FONT = 'Garamond'
+    DIAL_NUMERAL_SIZE = 16
+    DIAL_NUMERAL_RADIUS = 51
     DIAL_ENGRAVE_DEPTH = 0.6
     DIAL_NUMERALS = ('XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI')
 
@@ -786,32 +784,18 @@ class Dial(Shapes):
         depth = self.DIAL_ENGRAVE_DEPTH
         engraving_z = thickness - depth
 
-        for radius in self.DIAL_RING_RADII:
-            plate = plate.cut(
-                self.ring(radius + self.DIAL_RING_WIDTH/2, radius - self.DIAL_RING_WIDTH/2, depth + self.CUT_MARGIN)
-                .translate((0, 0, engraving_z))
-            )
-
-        tick_radius = self.DIAL_RING_RADII[1] - self.DIAL_TICK_LENGTH/2
-
         for hour, numeral in enumerate(self.DIAL_NUMERALS):
             angle = 90 - 30*hour
-
-            tick = (
-                self.block(self.DIAL_TICK_LENGTH, self.DIAL_RING_WIDTH*1.5, depth + self.CUT_MARGIN)
-                .translate((tick_radius, 0, engraving_z))
-                .rotate((0, 0, 0), (0, 0, 1), angle)
-            )
 
             x, y = self.polar(self.DIAL_NUMERAL_RADIUS, math.radians(angle))
 
             text = (
                 cq.Workplane('XY')
                 .transformed(offset=(x, y, engraving_z), rotate=(0, 0, angle - 90))
-                .text(numeral, self.DIAL_NUMERAL_SIZE, depth + self.CUT_MARGIN, combine=False, halign='center', valign='center')
+                .text(numeral, self.DIAL_NUMERAL_SIZE, depth + self.CUT_MARGIN, combine=False, font=self.DIAL_FONT, halign='center', valign='center')
             )
 
-            plate = plate.cut(tick).cut(text)
+            plate = plate.cut(text)
 
         return plate
 
