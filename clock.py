@@ -744,6 +744,8 @@ class Dial(Shapes):
     DIAL_RADIUS = 62
     DIAL_THICKNESS = 2.4
     DIAL_LUG_WIDTH = 12
+    DIAL_LUG_OVERLAP = 4
+    DIAL_OPENING_RADIUS = 38
     DIAL_STANDOFF = 6
     DIAL_FONT = 'Garamond'
     DIAL_RING_RADII = (43.5, 60)
@@ -767,17 +769,25 @@ class Dial(Shapes):
 
         self.pipe_radius = self.ARBOR_FREE_DIAMETER/2 + self.PIPE_WALL
 
+        assert (
+            self.DIAL_OPENING_RADIUS < self.DIAL_RING_RADII[0] - self.DIAL_RING_WIDTH
+        ), 'the dial opening would cut the inner engraved ring'
+
     def plate(self):
         clock = self.clock
 
         thickness = self.DIAL_THICKNESS
 
-        plate = (
-            self.cylinder(self.DIAL_RADIUS, thickness)
-            .union(self.block(clock.x_post*2 + self.DIAL_LUG_WIDTH, self.DIAL_LUG_WIDTH, thickness))
-        )
+        lug_start = self.DIAL_RADIUS - self.DIAL_LUG_OVERLAP
+        lug_length = clock.x_post + self.DIAL_LUG_WIDTH/2 - lug_start
 
-        plate = self.bore(plate, (self.pipe_radius + 0.4)*2, thickness)
+        plate = self.ring(self.DIAL_RADIUS, self.DIAL_OPENING_RADIUS, thickness)
+
+        for side in (-1, 1):
+            plate = plate.union(
+                self.block(lug_length, self.DIAL_LUG_WIDTH, thickness)
+                .translate((side*(lug_start + lug_length/2), 0, 0))
+            )
 
         lug_hole = self.mortise(self.DIAL_STANDOFF - 2, self.DIAL_STANDOFF - 2, thickness).translate((0, 0, -self.CUT_MARGIN))
 
