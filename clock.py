@@ -604,10 +604,7 @@ class Frame(Shapes):
     RAIL_WIDTH = 6
     RAIL_HEIGHT = 8
 
-    FOOT_SIZE = 6
     FOOT_HEIGHT = 6
-
-    FINIAL_HEIGHT = 10
 
     BAR_WIDTH = 12
     BAR_TENON = 4
@@ -639,26 +636,8 @@ class Frame(Shapes):
             for y in clock.y_posts:
                 layer = layer.union(self.block(self.POST_SIZE, self.POST_SIZE, self.RAIL_HEIGHT).translate((x, y, 0)))
 
-                if top:
-                    finial = (
-                        cq.Workplane('XY')
-                        .rect(self.POST_SIZE, self.POST_SIZE)
-                        .workplane(offset=self.FINIAL_HEIGHT)
-                        .rect(1, 1)
-                        .loft()
-                        .translate((x, y, self.RAIL_HEIGHT))
-                    )
-                else:
-                    finial = (
-                        cq.Workplane('XY')
-                        .rect(self.FOOT_SIZE, self.FOOT_SIZE)
-                        .workplane(offset=self.FOOT_HEIGHT)
-                        .rect(self.POST_SIZE, self.POST_SIZE)
-                        .loft()
-                        .translate((x, y, -self.FOOT_HEIGHT))
-                    )
-
-                layer = layer.union(finial)
+                if not top:
+                    layer = layer.union(self.block(self.POST_SIZE, self.POST_SIZE, self.FOOT_HEIGHT).translate((x, y, -self.FOOT_HEIGHT)))
 
         mortise_z = -self.CUT_MARGIN if top else self.RAIL_HEIGHT - self.TENON_DEPTH - self.JOINT_CLEARANCE
 
@@ -930,7 +909,7 @@ class Base(Shapes):
 
         plate = plate.union(stop)
 
-        socket = self.mortise(frame.FOOT_SIZE, frame.FOOT_SIZE, self.SOCKET_DEPTH).translate((0, 0, -self.SOCKET_DEPTH - self.JOINT_CLEARANCE))
+        socket = self.mortise(frame.POST_SIZE, frame.POST_SIZE, self.SOCKET_DEPTH).translate((0, 0, -self.SOCKET_DEPTH - self.JOINT_CLEARANCE))
 
         for x in (-clock.x_post, clock.x_post):
             for y in clock.y_posts:
@@ -1033,7 +1012,6 @@ class VergeClock(Shapes):
             self.z_second + gearing.wheel_outer
         ) + frame.FRAME_CLEARANCE
         self.z_top_top = self.z_top_bottom + frame.RAIL_HEIGHT
-        self.z_finial = self.z_top_top + frame.FINIAL_HEIGHT
 
         self.post_length = self.z_top_bottom - frame.z_bottom_top
 
@@ -1046,7 +1024,7 @@ class VergeClock(Shapes):
         assert self.z_cock_base > self.z_second + self.ARBOR_FREE_DIAMETER/2 + 1, 'the verge cock would cut the second arbor hole'
 
         self.z_foliot = max(
-            self.z_finial,
+            self.z_top_top,
             self.z_crown + escapement.crown_outer,
             self.z_upper_pallet + escapement.pallet_height/2
         ) + escapement.FOLIOT_CLEARANCE
@@ -1223,7 +1201,7 @@ class VergeClock(Shapes):
             f'foliot beat: {self.beat:.2f} s',
             f'run time on {self.WEIGHT_DROP} mm drop: {self.run_time:.1f} h',
             f'crown wheel radius: {self.escapement.crown_radius:.1f} mm',
-            f'frame: {self.x_post*2 + self.frame.POST_SIZE:.0f} x {self.y_post_back - self.y_post_front:.0f} x {self.z_finial:.0f} mm'
+            f'frame: {self.x_post*2 + self.frame.POST_SIZE:.0f} x {self.y_post_back - self.y_post_front:.0f} x {self.z_top_top:.0f} mm'
         ] + [
             f'{name} arbor: {length:.1f} mm'
             for name, length in self.arbor_lengths.items()
